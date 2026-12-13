@@ -123,3 +123,14 @@
 }
 @media(max-width:354px){.hero-name{font-size:clamp(51px,13vw,67px)!important}.hero-art{height:315px!important;min-height:315px!important}.scene-choice{min-width:112px!important;max-width:112px!important}.button-primary{min-width:146px!important}}
 @media(prefers-reduced-motion:reduce){.aura-weather i,.hero-wash{animation:none!important}.hero{transition:none!important}}
+
+/* Studio photographic matting: preserve bottle colors, remove near-white photo backgrounds. */
+.hero-art .bottle-image,
+.hero-art.webgl-on .bottle-image{
+ filter:url(#cut-white) drop-shadow(0 30px 27px rgba(0,0,0,.62))!important;
+ -webkit-filter:url(#cut-white) drop-shadow(0 30px 27px rgba(0,0,0,.62))!important;
+ -webkit-mask-image:radial-gradient(ellipse 79% 84% at 50% 50%,black 56%,rgba(0,0,0,.95) 77%,transparent 100%);
+ mask-image:radial-gradient(ellipse 79% 84% at 50% 50%,black 56%,rgba(0,0,0,.95) 77%,transparent 100%);
+}
+.scene-choice .choice-image{filter:url(#cut-white) drop-shadow(0 4px 5px #0005)!important}
+@media(max-width:740px){.hero-art .bottle-image,.hero-art.webgl-on .bottle-image{filter:url(#cut-white) drop-shadow(0 15px 18px #0009)!important;-webkit-filter:url(#cut-white) drop-shadow(0 15px 18px #0009)!important}}
