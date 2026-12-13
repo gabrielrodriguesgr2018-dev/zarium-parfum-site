@@ -6,6 +6,14 @@ const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=new Map(PRODUCTS.map(p=>[p.id,p]));
 const sceneIndex=new Map(SCENES.map((p,i)=>[p.id,i]));
+const WORLD_MAP={
+ 'afeef':'gold','yara-elixir':'rose','asad-bourbon':'midnight','regent':'forest',
+ 'liquid-brun':'amber','yara-tous':'solar','sabah-sugar':'rose','mini-hawas-ice':'ocean',
+ 'sabah':'rose','yara':'silk','mini-musamam':'silk','mini-sabah':'rose',
+ 'mini-tharwah':'midnight','mini-hawas-fire':'amber','mini-hawas-verde':'forest',
+ 'mini-hawas-elixir':'midnight','mini-hawas-london':'gold','mini-hawas-malibu':'solar',
+ 'mini-sabah-sugar':'rose'};
+
 window.ZARIUM_DATA={SCENES,PRODUCTS};
 const SRC_PREFIX='assets/products/';
 const CDN='https://zarium-parfum-catalogo.vercel.app/assets/products/';
@@ -13,7 +21,7 @@ const picture=(p)=>SRC_PREFIX+p.image;
 const hero=$('inicio');
 const heroImg=$('heroBottle');
 const heroFallback=$('heroFallback');
-let current=0,filter='todos',search='',visibleCount=8,cart={},cartOpen=false,lastFocus=null,toastTimer=null,slideTimer=null;
+let current=0,filter='todos',search='',visibleCount=8,cart={},cartOpen=false,lastFocus=null,toastTimer=null,autoplayPausedUntil=0;
 const saveKey='zarium-premium-cart-v1';
 try{
  const stored=JSON.parse(localStorage.getItem(saveKey)||'{}');
@@ -59,6 +67,7 @@ function showScene(i,focusChoice=false){
  current=(i+SCENES.length)%SCENES.length;
  window.ZARIUM_SCENE=current;
  const s=SCENES[current],p=byId.get(s.id);
+ hero.dataset.world=WORLD_MAP[s.id]||'gold';
  hero.style.setProperty('--accent',s.hue);hero.style.setProperty('--accent2',s.hue2);hero.style.setProperty('--base',s.back);
  document.querySelector('meta[name="theme-color"]').setAttribute('content',s.back);
  $('heroName').innerHTML=esc(p.name.replace(' · Miniatura',''))+'<span class="gold-point">.</span>';
@@ -137,11 +146,11 @@ function sendOrder(){
 function init(){
  $('year').textContent=new Date().getFullYear();
  drawChoices();drawFilters();drawCatalog();drawCart();showScene(0);
- $('prevScene').addEventListener('click',()=>showScene(current-1,true));
- $('nextScene').addEventListener('click',()=>showScene(current+1,true));
+ $('prevScene').addEventListener('click',()=>{autoplayPausedUntil=Date.now()+28000;showScene(current-1,true)});
+ $('nextScene').addEventListener('click',()=>{autoplayPausedUntil=Date.now()+28000;showScene(current+1,true)});
  $('heroExplore').addEventListener('click',()=>{$('colecao').scrollIntoView({behavior:'smooth'})});
  $('replay3D').addEventListener('click',()=>window.dispatchEvent(new Event('zarium:replay')));
- $('sceneChoices').addEventListener('click',e=>{const btn=e.target.closest('[data-choice]');if(btn)showScene(Number(btn.dataset.choice));});
+ $('sceneChoices').addEventListener('click',e=>{const btn=e.target.closest('[data-choice]');if(btn){autoplayPausedUntil=Date.now()+28000;showScene(Number(btn.dataset.choice));}});
  $('filterButtons').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;visibleCount=8;drawFilters();drawCatalog();});
  $('productSearch').addEventListener('input',e=>{search=e.target.value;drawCatalog();});
  $('showMore').addEventListener('click',()=>{visibleCount+=8;drawCatalog();});
@@ -161,8 +170,11 @@ function init(){
  });
  let pointer=null;const art=$('heroArt');
  art.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY};});
- art.addEventListener('pointerup',e=>{if(!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3)showScene(current+(dx<0?1:-1),true);});
+ art.addEventListener('pointerup',e=>{if(!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){autoplayPausedUntil=Date.now()+28000;showScene(current+(dx<0?1:-1),true);}});
  const onScroll=()=>{$('header').classList.toggle('scrolled',window.scrollY>32);};window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setInterval(()=>{if(!document.hidden&&window.scrollY<450&&Date.now()>autoplayPausedUntil&&!cartOpen){showScene(current+1,false)}},12000);
+ }
  window.addEventListener('resize',()=>{if(slideTimer)clearTimeout(slideTimer);slideTimer=setTimeout(()=>renderNotes(SCENES[current]),190);},{passive:true});
 }
 init();
