@@ -4,7 +4,7 @@
  */
 (()=>{
 'use strict';
-const host=document.getElementById('heroArt');
+const host=document.getElementById('heroVisual');
 const canvas=document.getElementById('zarium3d');
 const status=document.getElementById('stage3dStatus');
 if(!host||!canvas)return;
