@@ -1,5 +1,16 @@
 /** Zarium Parfum 3D Studio — real-time WebGL, Three.js r160. Models are artistic 3D interpretations. */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+// Fallback seguro: site permanece utilizável quando um CDN falhar no Safari ou no Chrome.
+let THREE=null;
+for(const url of [
+  'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js',
+  'https://unpkg.com/three@0.160.1/build/three.module.js'
+]){
+  try{THREE=await import(url);break}catch(err){console.warn('CDN 3D indisponível',url,err)}
+}
+if(!THREE){
+  const status=document.getElementById('stage3dStatus');
+  if(status)status.textContent='Modo compatível';
+}else{
 
 const host=document.getElementById('heroArt');
 const canvas=document.getElementById('zarium3d');
@@ -145,7 +156,7 @@ function configureScene(index,animate=true){
  root.userData={index};const platform=makePlatform();root.add(platform);
  const bottle=makeBottle(p,s,index);bottle.position.y=.04;root.add(bottle);root.userData.bottle=bottle;
  // Deterministic positions per note and scene.
- const n=Math.min(7,Math.max(5,s.notes.length*2));const targets=[[-2.13,1.18,1.10],[2.12,1.42,-.35],[-2.37,-.15,.8],[2.2,-.37,.94],[-1.25,2.48,-.4],[1.36,2.54,.4],[.6,-.99,1.7]];
+ const n=isMobile()?Math.min(4,s.notes.length+1):Math.min(6,Math.max(4,s.notes.length*2));const targets=[[-2.13,1.18,1.10],[2.12,1.42,-.35],[-2.37,-.15,.8],[2.2,-.37,.94],[-1.25,2.48,-.4],[1.36,2.54,.4],[.6,-.99,1.7]];
  activeNotes.length=0;
  for(let i=0;i<n;i++){const note=s.notes[i%s.notes.length], obj=makeIngredient(note,i);const a=i*2.399+index*.17;obj.userData={start:performance.now(),i,tx:targets[i][0]+Math.sin(index+i)*.17,ty:targets[i][1]+Math.cos(i+index)*.13,tz:targets[i][2],note};obj.scale.setScalar(.001);obj.position.set(0,.15,.1);root.add(obj);activeNotes.push(obj)}
  const cg=new THREE.Color(s.hue);pointLight.color.copy(cg);pointLight.intensity=75;ambientLight.color.copy(cg).lerp(new THREE.Color('#ffffff'),.6);
@@ -168,9 +179,9 @@ function draw(now){if(!ready)return;
  renderer.render(scene,camera);
  requestAnimationFrame(draw);
 }
-function resize(){if(!renderer)return;const r=host.getBoundingClientRect();w=Math.max(200,Math.floor(r.width));h=Math.max(300,Math.floor(r.height));if(canvas.width===0)return;camera.aspect=w/h;camera.fov=isMobile()?43:36;camera.position.z=isMobile()?10.5:10.2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile()?1.35:1.6));}
+function resize(){if(!renderer)return;const r=host.getBoundingClientRect();w=Math.max(200,Math.floor(r.width));h=Math.max(300,Math.floor(r.height));if(canvas.width===0)return;camera.aspect=w/h;camera.fov=isMobile()?43:36;camera.position.z=isMobile()?10.5:10.2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile()?1.0:1.35));}
 try{
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})||canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'default'});
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})||canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
  if(!gl)throw Error('WebGL indisponível');
  renderer=new THREE.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true,powerPreference:'default'});
  renderer.setClearColor(0x000000,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -191,4 +202,6 @@ try{
  document.addEventListener('visibilitychange',()=>{vis=!document.hidden;last=performance.now()});
  start();
 }catch(err){console.warn('Zarium 3D: fallback 2D ativo',err);status&&(status.textContent='Modo compatível ativo');host.classList.remove('webgl-on')}
+}
+
 }
