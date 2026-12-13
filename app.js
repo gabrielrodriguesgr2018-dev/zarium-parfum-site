@@ -42,11 +42,88 @@ const safeImage=(img,p,heroFlag=false)=>{
  };
  img.onload=()=>{if(heroFlag){heroFallback.classList.remove('visible');img.style.display='block';requestAnimationFrame(()=>img.classList.add('visible'));}};
 };
+/* One-time, lossless-edged matting of the ORIGINAL catalog photograph.
+   It runs only when the user selects a fragrance, not on animation frames.
+   The original image remains unchanged throughout the catalog. */
+const bottleCache=new Map();
+let bottleRequest=0;
+function transparentBottle(url){
+ if(bottleCache.has(url))return bottleCache.get(url);
+ const task=new Promise(resolve=>{
+  const original=new Image();
+  original.decoding='async';
+  original.onload=()=>{
+   try{
+    const w=original.naturalWidth,h=original.naturalHeight;
+    if(!w||!h||w*h>1200000){resolve(url);return;}
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const cx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!cx){resolve(url);return;}
+    cx.drawImage(original,0,0,w,h);
+    const pixels=cx.getImageData(0,0,w,h),a=pixels.data;
+    const ids=[0,w-1,(h-1)*w,h*w-1];
+    const white=i=>{const k=i*4;return Math.min(a[k],a[k+1],a[k+2])>229&&Math.max(a[k],a[k+1],a[k+2])-Math.min(a[k],a[k+1],a[k+2])<39};
+    const dark=i=>{const k=i*4;return Math.max(a[k],a[k+1],a[k+2])<47};
+    const isWhite=ids.filter(white).length>=3;
+    const isDark=!isWhite&&ids.filter(dark).length>=3;
+    if(!isWhite&&!isDark){resolve(url);return;}
+    const belongs=isWhite?white:dark;
+    const N=w*h,seen=new Uint8Array(N),queue=new Int32Array(N);
+    let head=0,tail=0;
+    const add=i=>{if(!seen[i]&&belongs(i)){seen[i]=1;queue[tail++]=i;}};
+    for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+    for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+    while(head<tail){
+     const i=queue[head++],x=i%w;
+     if(x>0)add(i-1);
+     if(x<w-1)add(i+1);
+     if(i>=w)add(i-w);
+     if(i<N-w)add(i+w);
+    }
+    if(tail/N<0.08){resolve(url);return;}
+    for(let i=0;i<N;i++){
+     if(seen[i]){a[i*4+3]=0;continue;}
+     const x=i%w;
+     if(!(x>0&&seen[i-1]||x<w-1&&seen[i+1]||i>=w&&seen[i-w]||i<N-w&&seen[i+w]))continue;
+     const k=i*4,r=a[k],g=a[k+1],b=a[k+2];
+     if(isWhite&&Math.min(r,g,b)>208&&Math.max(r,g,b)-Math.min(r,g,b)<45){
+      a[k+3]=Math.min(255,Math.round((254-Math.min(r,g,b))*5.5));
+     }else if(isDark&&Math.max(r,g,b)<69){
+      a[k+3]=Math.min(255,Math.round(Math.max(r,g,b)*4.2));
+     }
+    }
+    cx.putImageData(pixels,0,0);
+    canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):url),'image/png');
+   }catch(e){resolve(url);}
+  };
+  original.onerror=()=>resolve(url);
+  original.src=url;
+ });
+ bottleCache.set(url,task);
+ return task;
+}
 function setSceneImage(p){
- heroImg.classList.remove('visible');heroImg.dataset.triedCdn='';heroImg.alt=`${p.name}, ${p.brand}`;
- safeImage(heroImg,p,true);
- heroImg.src=picture(p);
- if(heroImg.complete && heroImg.naturalWidth)heroImg.classList.add('visible');
+ const request=++bottleRequest;
+ const url=picture(p);
+ heroImg.classList.remove('visible');
+ heroImg.alt=p.name+', '+p.brand;
+ heroImg.style.display='block';
+ heroFallback.classList.remove('visible');
+ transparentBottle(url).then(src=>{
+  if(request!==bottleRequest)return;
+  heroImg.onerror=()=>{
+   if(src!==url){heroImg.onerror=()=>{heroFallback.classList.add('visible');};heroImg.src=url;return;}
+   heroFallback.classList.add('visible');
+  };
+  heroImg.onload=()=>{
+   if(request!==bottleRequest)return;
+   heroFallback.classList.remove('visible');
+   requestAnimationFrame(()=>heroImg.classList.add('visible'));
+  };
+  heroImg.src=src;
+  if(heroImg.complete&&heroImg.naturalWidth)heroImg.classList.add('visible');
+ });
 }
 function renderNotes(s){
  $('heroNotes').innerHTML=s.notes.map((n,i)=>`<div class="note"><span class="note-icon" style="${noteStyle(s.noteIds[i])}" role="img" aria-label="${esc(n)}"></span><span class="note-name">${esc(n)}</span></div>`).join('');
