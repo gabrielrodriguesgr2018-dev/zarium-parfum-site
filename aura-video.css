@@ -134,3 +134,15 @@
 }
 .scene-choice .choice-image{filter:url(#cut-white) drop-shadow(0 4px 5px #0005)!important}
 @media(max-width:740px){.hero-art .bottle-image,.hero-art.webgl-on .bottle-image{filter:url(#cut-white) drop-shadow(0 15px 18px #0009)!important;-webkit-filter:url(#cut-white) drop-shadow(0 15px 18px #0009)!important}}
+
+/* Render the real alpha-matted pixels, never an SVG color filter or rectangle. */
+.hero-art .bottle-image,
+.hero-art.webgl-on .bottle-image{
+ filter:drop-shadow(0 30px 28px #0009)!important;
+ -webkit-filter:drop-shadow(0 30px 28px #0009)!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+ mix-blend-mode:normal!important;
+ transition:opacity .38s ease,transform .65s ease!important;
+}
+.hero-art .bottle-image:not(.visible){opacity:0!important}
+.hero-art .bottle-image.visible,.hero-art.webgl-on .bottle-image.visible{opacity:1!important}
