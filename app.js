@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const price=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const byId=new Map(PRODUCTS.map(p=>[p.id,p]));const sceneById=new Map(SCENES.map(s=>[s.id,s]));
+const byId=new Map(PRODUCTS.map(p=>[p.id,p]));const sceneById=new Map(SCENES.map(s=>[s.id,s]));window.ZARIUM_DATA={SCENES,PRODUCTS};window.ZARIUM_SCENE=SCENES.findIndex(s=>s.id==='yara-elixir');
 const favorites=['yara-elixir','mini-hawas-ice','afeef','yara','regent','asad-bourbon'];
 const THEMES={rose:{bg:'rose',rgb:'164,32,72'},ocean:{bg:'ocean',rgb:'33,156,194'},oud:{bg:'oud',rgb:'213,134,51'},vanilla:{bg:'vanilla',rgb:'211,172,110'},forest:{bg:'forest',rgb:'64,134,71'},midnight:{bg:'midnight',rgb:'123,73,171'}};
 const themeFor=id=>({ 'yara-elixir':'rose','mini-hawas-ice':'ocean','afeef':'oud','yara':'vanilla','regent':'forest','asad-bourbon':'midnight','sabah':'rose','sabah-sugar':'rose','yara-tous':'vanilla','liquid-brun':'oud','mini-sabah':'rose','mini-sabah-sugar':'rose','mini-musamam':'vanilla','mini-tharwah':'midnight','mini-hawas-fire':'oud','mini-hawas-verde':'forest','mini-hawas-elixir':'midnight','mini-hawas-london':'oud','mini-hawas-malibu':'ocean'})[id]||'oud';
@@ -66,7 +66,7 @@ function formatTitle(p){let t=p.name.replace(/\s*·\s*Miniatura$/,'').replace(/ 
 function switchBg(theme){const el=$('#inicio'),cfg=THEMES[theme];el.dataset.theme=theme;el.style.setProperty('--scene-rgb',cfg.rgb);const next=$('#sceneBg'+(bgActive?'A':'B'));const prev=$('#sceneBg'+(bgActive?'B':'A'));next.style.backgroundImage=`url('assets/scenes/${cfg.bg}.webp')`;next.classList.add('revealed');prev.classList.remove('revealed');bgActive=bgActive?0:1}
 function setScene(id,{scroll=false,manual=true,instant=false}={}){
  if(!sceneById.has(id))return;
- current=id;window.ZARIUM_CURRENT_SCENE=id;
+ current=id;window.ZARIUM_CURRENT_SCENE=id;window.ZARIUM_SCENE=SCENES.findIndex(s=>s.id===id);window.dispatchEvent(new CustomEvent("zarium:scene",{detail:{index:window.ZARIUM_SCENE}}));
  const p=byId.get(id),s=sceneById.get(id),theme=themeFor(id);
  if(manual)resetAuto();clearTimeout(swapTimer);
  $('#heroContent').classList.add('swap-out');const bottle=$('#heroBottle');bottle.classList.add('changing');
