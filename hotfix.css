@@ -1,0 +1,6 @@
+/* Zarium 3D safety patch: retain real product photography and avoid duplicated sprite effects */
+.hero-art.webgl-on .bottle-wrap{opacity:1!important;visibility:visible!important;z-index:17!important;pointer-events:none!important}
+.hero-art.webgl-on .note-particles,.hero-art.webgl-on .bottle-platform,.hero-art.webgl-on .orbit{opacity:0!important;visibility:hidden!important;animation:none!important}
+.hero-art.webgl-on #zarium3d{opacity:1!important;z-index:13!important}
+.hero-art.webgl-on .bottle-image{opacity:1!important}
+@media(max-width:740px){#zarium3d{filter:none!important}.hero-art .bottle-wrap{z-index:18!important}}
