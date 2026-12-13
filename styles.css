@@ -22,3 +22,12 @@
  .scene-rail{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden}
  .hero-title{max-width:100%;overflow-wrap:normal}
 }
+
+/* Correção exclusiva da coleção: enquadramento integral dos frascos, sem cortes. */
+#colecao .product-media{overflow:hidden;display:flex;align-items:center;justify-content:center;min-width:0}
+#colecao .product-media img{display:block;max-width:86%;max-height:86%;width:auto;height:auto;object-fit:contain;object-position:center;transform:none;filter:drop-shadow(0 12px 12px rgba(0,0,0,.12))}
+#colecao .product-card{min-width:0;overflow:hidden}
+#colecao .product-body{min-width:0}
+#colecao .product-name{overflow-wrap:anywhere}
+#colecao .filter-bar{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:640px){#colecao .product-media img{max-width:90%;max-height:88%}}
