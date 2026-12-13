@@ -47,3 +47,10 @@
 }
 @media(max-width:350px){.hero-name{font-size:clamp(48px,12.5vw,72px)}.replay-3d{font-size:8px;padding:7px 8px}.stage3d-mark{font-size:7px!important}}
 @media(prefers-reduced-motion:reduce){.hero-art .aura-a,.note,.button-primary::after{animation:none!important;transition:none!important}}
+
+/* Navigation is intentionally available on small touch screens. */
+@media(max-width:740px){
+.slider-arrows{display:flex!important;justify-content:flex-end!important;margin-top:9px!important;gap:9px!important}
+.slider-arrows button{display:grid!important;width:41px!important;height:41px!important;align-items:center;justify-items:center;border:1px solid color-mix(in srgb,var(--accent) 48%,transparent);background:#100a0b9a}
+.scene-choices{scroll-behavior:smooth}
+}
