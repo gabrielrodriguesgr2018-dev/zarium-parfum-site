@@ -6,6 +6,14 @@ const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=new Map(PRODUCTS.map(p=>[p.id,p]));
 const sceneIndex=new Map(SCENES.map((p,i)=>[p.id,i]));
+const WORLD_MAP={
+ 'afeef':'gold','yara-elixir':'rose','asad-bourbon':'midnight','regent':'forest',
+ 'liquid-brun':'amber','yara-tous':'solar','sabah-sugar':'rose','mini-hawas-ice':'ocean',
+ 'sabah':'rose','yara':'silk','mini-musamam':'silk','mini-sabah':'rose',
+ 'mini-tharwah':'midnight','mini-hawas-fire':'amber','mini-hawas-verde':'forest',
+ 'mini-hawas-elixir':'midnight','mini-hawas-london':'gold','mini-hawas-malibu':'solar',
+ 'mini-sabah-sugar':'rose'};
+
 window.ZARIUM_DATA={SCENES,PRODUCTS};
 const SRC_PREFIX='assets/products/';
 const CDN='https://zarium-parfum-catalogo.vercel.app/assets/products/';
@@ -13,7 +21,7 @@ const picture=(p)=>SRC_PREFIX+p.image;
 const hero=$('inicio');
 const heroImg=$('heroBottle');
 const heroFallback=$('heroFallback');
-let current=0,filter='todos',search='',visibleCount=8,cart={},cartOpen=false,lastFocus=null,toastTimer=null,slideTimer=null;
+let current=0,filter='todos',search='',visibleCount=8,cart={},cartOpen=false,lastFocus=null,toastTimer=null,autoplayPausedUntil=0;
 const saveKey='zarium-premium-cart-v1';
 try{
  const stored=JSON.parse(localStorage.getItem(saveKey)||'{}');
@@ -34,11 +42,88 @@ const safeImage=(img,p,heroFlag=false)=>{
  };
  img.onload=()=>{if(heroFlag){heroFallback.classList.remove('visible');img.style.display='block';requestAnimationFrame(()=>img.classList.add('visible'));}};
 };
+/* One-time, lossless-edged matting of the ORIGINAL catalog photograph.
+   It runs only when the user selects a fragrance, not on animation frames.
+   The original image remains unchanged throughout the catalog. */
+const bottleCache=new Map();
+let bottleRequest=0;
+function transparentBottle(url){
+ if(bottleCache.has(url))return bottleCache.get(url);
+ const task=new Promise(resolve=>{
+  const original=new Image();
+  original.decoding='async';
+  original.onload=()=>{
+   try{
+    const w=original.naturalWidth,h=original.naturalHeight;
+    if(!w||!h||w*h>1200000){resolve(url);return;}
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const cx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!cx){resolve(url);return;}
+    cx.drawImage(original,0,0,w,h);
+    const pixels=cx.getImageData(0,0,w,h),a=pixels.data;
+    const ids=[0,w-1,(h-1)*w,h*w-1];
+    const white=i=>{const k=i*4;return Math.min(a[k],a[k+1],a[k+2])>229&&Math.max(a[k],a[k+1],a[k+2])-Math.min(a[k],a[k+1],a[k+2])<39};
+    const dark=i=>{const k=i*4;return Math.max(a[k],a[k+1],a[k+2])<47};
+    const isWhite=ids.filter(white).length>=3;
+    const isDark=!isWhite&&ids.filter(dark).length>=3;
+    if(!isWhite&&!isDark){resolve(url);return;}
+    const belongs=isWhite?white:dark;
+    const N=w*h,seen=new Uint8Array(N),queue=new Int32Array(N);
+    let head=0,tail=0;
+    const add=i=>{if(!seen[i]&&belongs(i)){seen[i]=1;queue[tail++]=i;}};
+    for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+    for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+    while(head<tail){
+     const i=queue[head++],x=i%w;
+     if(x>0)add(i-1);
+     if(x<w-1)add(i+1);
+     if(i>=w)add(i-w);
+     if(i<N-w)add(i+w);
+    }
+    if(tail/N<0.08){resolve(url);return;}
+    for(let i=0;i<N;i++){
+     if(seen[i]){a[i*4+3]=0;continue;}
+     const x=i%w;
+     if(!(x>0&&seen[i-1]||x<w-1&&seen[i+1]||i>=w&&seen[i-w]||i<N-w&&seen[i+w]))continue;
+     const k=i*4,r=a[k],g=a[k+1],b=a[k+2];
+     if(isWhite&&Math.min(r,g,b)>208&&Math.max(r,g,b)-Math.min(r,g,b)<45){
+      a[k+3]=Math.min(255,Math.round((254-Math.min(r,g,b))*5.5));
+     }else if(isDark&&Math.max(r,g,b)<69){
+      a[k+3]=Math.min(255,Math.round(Math.max(r,g,b)*4.2));
+     }
+    }
+    cx.putImageData(pixels,0,0);
+    canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):url),'image/png');
+   }catch(e){resolve(url);}
+  };
+  original.onerror=()=>resolve(url);
+  original.src=url;
+ });
+ bottleCache.set(url,task);
+ return task;
+}
 function setSceneImage(p){
- heroImg.classList.remove('visible');heroImg.dataset.triedCdn='';heroImg.alt=`${p.name}, ${p.brand}`;
- safeImage(heroImg,p,true);
- heroImg.src=picture(p);
- if(heroImg.complete && heroImg.naturalWidth)heroImg.classList.add('visible');
+ const request=++bottleRequest;
+ const url=picture(p);
+ heroImg.classList.remove('visible');
+ heroImg.alt=p.name+', '+p.brand;
+ heroImg.style.display='block';
+ heroFallback.classList.remove('visible');
+ transparentBottle(url).then(src=>{
+  if(request!==bottleRequest)return;
+  heroImg.onerror=()=>{
+   if(src!==url){heroImg.onerror=()=>{heroFallback.classList.add('visible');};heroImg.src=url;return;}
+   heroFallback.classList.add('visible');
+  };
+  heroImg.onload=()=>{
+   if(request!==bottleRequest)return;
+   heroFallback.classList.remove('visible');
+   requestAnimationFrame(()=>heroImg.classList.add('visible'));
+  };
+  heroImg.src=src;
+  if(heroImg.complete&&heroImg.naturalWidth)heroImg.classList.add('visible');
+ });
 }
 function renderNotes(s){
  $('heroNotes').innerHTML=s.notes.map((n,i)=>`<div class="note"><span class="note-icon" style="${noteStyle(s.noteIds[i])}" role="img" aria-label="${esc(n)}"></span><span class="note-name">${esc(n)}</span></div>`).join('');
@@ -59,6 +144,7 @@ function showScene(i,focusChoice=false){
  current=(i+SCENES.length)%SCENES.length;
  window.ZARIUM_SCENE=current;
  const s=SCENES[current],p=byId.get(s.id);
+ hero.dataset.world=WORLD_MAP[s.id]||'gold';
  hero.style.setProperty('--accent',s.hue);hero.style.setProperty('--accent2',s.hue2);hero.style.setProperty('--base',s.back);
  document.querySelector('meta[name="theme-color"]').setAttribute('content',s.back);
  $('heroName').innerHTML=esc(p.name.replace(' · Miniatura',''))+'<span class="gold-point">.</span>';
@@ -137,11 +223,11 @@ function sendOrder(){
 function init(){
  $('year').textContent=new Date().getFullYear();
  drawChoices();drawFilters();drawCatalog();drawCart();showScene(0);
- $('prevScene').addEventListener('click',()=>showScene(current-1,true));
- $('nextScene').addEventListener('click',()=>showScene(current+1,true));
+ $('prevScene').addEventListener('click',()=>{autoplayPausedUntil=Date.now()+28000;showScene(current-1,true)});
+ $('nextScene').addEventListener('click',()=>{autoplayPausedUntil=Date.now()+28000;showScene(current+1,true)});
  $('heroExplore').addEventListener('click',()=>{$('colecao').scrollIntoView({behavior:'smooth'})});
  $('replay3D').addEventListener('click',()=>window.dispatchEvent(new Event('zarium:replay')));
- $('sceneChoices').addEventListener('click',e=>{const btn=e.target.closest('[data-choice]');if(btn)showScene(Number(btn.dataset.choice));});
+ $('sceneChoices').addEventListener('click',e=>{const btn=e.target.closest('[data-choice]');if(btn){autoplayPausedUntil=Date.now()+28000;showScene(Number(btn.dataset.choice));}});
  $('filterButtons').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;visibleCount=8;drawFilters();drawCatalog();});
  $('productSearch').addEventListener('input',e=>{search=e.target.value;drawCatalog();});
  $('showMore').addEventListener('click',()=>{visibleCount+=8;drawCatalog();});
@@ -161,8 +247,11 @@ function init(){
  });
  let pointer=null;const art=$('heroArt');
  art.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY};});
- art.addEventListener('pointerup',e=>{if(!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3)showScene(current+(dx<0?1:-1),true);});
+ art.addEventListener('pointerup',e=>{if(!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){autoplayPausedUntil=Date.now()+28000;showScene(current+(dx<0?1:-1),true);}});
  const onScroll=()=>{$('header').classList.toggle('scrolled',window.scrollY>32);};window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setInterval(()=>{if(!document.hidden&&window.scrollY<450&&Date.now()>autoplayPausedUntil&&!cartOpen){showScene(current+1,false)}},12000);
+ }
  window.addEventListener('resize',()=>{if(slideTimer)clearTimeout(slideTimer);slideTimer=setTimeout(()=>renderNotes(SCENES[current]),190);},{passive:true});
 }
 init();
