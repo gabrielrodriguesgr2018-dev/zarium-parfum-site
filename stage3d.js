@@ -4,7 +4,7 @@
  */
 (()=>{
 'use strict';
-const host=document.getElementById('heroArt');
+const host=document.getElementById('heroVisual');
 const canvas=document.getElementById('zarium3d');
 const status=document.getElementById('stage3dStatus');
 if(!host||!canvas)return;
@@ -115,9 +115,7 @@ function frame(now){if(!ready)return;requestAnimationFrame(frame);if(!shown || (
  // Solid 3D podium and metallic rings beneath the actual product photo.
  draw('cylinder',tr(0,-1.61,-.84,1.28,.10,.78,0,0,0),[.20,.15,.12]);
  draw('cylinder',tr(0,-1.66,-.86,1.35,.06,.83,0,0,0),[.09,.08,.085]);
- draw('torus',tr(0,-1.48,-.82,1.27,.15,.73,0,0,.0),bright);
  // Animated golden ring, orbiting behind the physical image.
- const orbit=mult(translation(0,.0,-1.3),rotY(t*.2));draw('torus',mult(orbit,mult(rotX(.62),scale(1.9,.9,1.28))),rgbBlend(s.hue||'#dbaa67','#ecd4ad',.65),.78);
  const count=Math.min(MAX_FRUITS,Math.max(4,s.notes.length+2));const elapsed=Math.max(0,now-sceneSince);
  for(let i=0;i<count;i++){
   const v=motion?Math.max(0,Math.min(1,(elapsed-i*110)/1150)):1,e=1-Math.pow(1-v,3),dest=positions[i],float=motion?Math.sin(t*(.72+i*.11)+i*2)*.14:0;

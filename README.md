@@ -1,17 +1,14 @@
-# Zarium Parfum — 3D Studio
+# Zarium Parfum — Vitrine Cinematográfica
 
-Vitrine demonstrativa com frascos e ingredientes em **3D real (WebGL/Three.js)**, catálogo de 23 produtos e 19 fragrâncias navegáveis. Inclui busca, filtros, sacola e solicitação de disponibilidade pelo WhatsApp.
+Prévia online: https://zarium-parfum-cinematic-preview-f5afjaj81-gabriel-rodrigues2.vercel.app/
 
-## Executar
+Esta branch guarda a versão inspirada nos vídeos de referência, com os 23 produtos do catálogo e notas olfativas animadas em WebGL.
 
-Sirva esta pasta por HTTP: `python -m http.server 8000` e abra `http://localhost:8000`. `type=module` exige um servidor local, não `file://`.
+## Como executar
 
-## Arquitetura
-- `index.html`, `styles.css`, `app.js`, `catalog.js`: site.
-- `stage3d.js`: motor 3D em tempo real, modelos de frascos construídos por geometria, notas 3D animadas, controle de câmera, iluminação e fallback.
-- A cena utiliza Three.js r160 (licença MIT) carregado do CDN jsDelivr. Se o carregamento falhar, a fotografia 2D aparece como modo compatível.
-- `assets/products/`: fotografias reais dos produtos usadas no catálogo e como fallback.
+1. Rode `bash setup-assets.sh` para copiar as imagens reais dos produtos e os cenários da prévia.
+2. Rode `python3 -m http.server 8000` e abra http://localhost:8000.
 
-**Limitação:** os frascos tridimensionais são interpretações estilizadas geradas proceduralmente. Não são escaneamentos nem réplicas 3D exatas das embalagens comerciais. Para fidelidade absoluta, é preciso obter modelos 3D oficiais ou fotografar cada embalagem para modelagem.
+O motor WebGL é independente de CDN; o atlas de texturas está embutido em `realtime3d.css`. Os frascos são fotos originais recortadas dinamicamente no navegador, não modelos 3D fotorrealistas.
 
-Os preços e estoques representam o catálogo observado em 12/12/2026 e devem ser confirmados antes da venda. Nenhum pagamento ou baixa de estoque em tempo real é realizado no site. O site oficial da Zarium Parfum não é alterado por esta prévia.
+Esta branch não altera a loja oficial.

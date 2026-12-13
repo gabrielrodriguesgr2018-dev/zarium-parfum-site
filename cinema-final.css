@@ -1,0 +1,64 @@
+
+/* Zarium Parfum — cinematic reference edition */
+:root{--gold:#e1b979}
+.hero{height:clamp(790px,100svh,1020px);min-height:790px;background:#080706}
+.scenic-bg{background-size:cover;filter:saturate(1.12) contrast(1.1);transform:scale(1.06)}
+.hero .hero-tint{background:linear-gradient(90deg,#070608f5 0%,#090608db 22%,#09060888 38%,#0906081c 58%,#08060838 72%,#050406df 100%),linear-gradient(0deg,#030304ed 0%,transparent 20%,transparent 76%,#05040699 100%)!important}
+.hero[data-theme="vanilla"]{--text:#fff8ec;--muted:#e8d6bd;--btn:#e9c88c;--btn-ink:#24170e;color:#fff8ec}
+.hero[data-theme="vanilla"] .hero-tint{background:linear-gradient(90deg,#170e0ce8 0%,#1e130da9 34%,#1a110d0d 60%,#120c0aa3 100%),linear-gradient(0deg,#100b0bb5,transparent 30%,transparent 75%,#0b080a66)!important}
+.hero[data-theme="vanilla"] .site-header{color:#fff4e6;border-color:#fff4e640}
+.hero[data-theme="vanilla"] .hero-description,.hero[data-theme="vanilla"] .hero-kicker,.hero[data-theme="vanilla"] .side-top,.hero[data-theme="vanilla"] .side-bottom,.hero[data-theme="vanilla"] .note-pill span{color:#e8d6bd}
+.hero[data-theme="vanilla"] .scene-choice{background:#100b0cba;color:#f9eadc;border-color:#ffe5c52d}
+.hero[data-theme="vanilla"] .scene-choice.active{background:#21140fdf;border-color:#e1b979}
+.hero[data-theme="vanilla"] .note-pill .note-icon{background:#1c120d66;border-color:#e1b97966}
+.hero[data-theme="vanilla"] .side-arrows button,.hero[data-theme="vanilla"] .button-circle{color:#fff8ec;border-color:#e1b97966}
+.site-header{height:87px;background:linear-gradient(180deg,#070607aa,transparent);border-color:#ffffff25;padding:0 clamp(22px,4vw,74px)}
+.brand-symbol{color:#e7bf83}.brand-word{letter-spacing:.21em}.main-nav a{font-size:11px;text-transform:uppercase;letter-spacing:.13em}
+.hero-layout{grid-template-columns:minmax(330px,33%) minmax(0,1fr) minmax(210px,20%);padding:100px clamp(22px,4vw,74px) 164px}
+.hero-content{max-width:510px;align-self:center;padding-bottom:10px}
+.hero-kicker{color:#f1d4aa;margin-bottom:22px}.hero-overline{font-family:var(--serif);font-size:18px;color:#e8c89c}
+.hero-title{font-size:clamp(86px,8.4vw,148px);line-height:.92;letter-spacing:-.045em;color:#fff8e9;margin-bottom:25px;text-shadow:0 7px 40px #000b}
+.hero-description{font-size:13px;line-height:1.8;max-width:330px;color:#f3e3d1}
+.note-pill{width:74px}.note-pill .note-icon{width:65px;height:65px;background:#150e0a50;border-color:#e4b77b7a;backdrop-filter:blur(7px)}.note-pill img{width:60px;height:60px;filter:drop-shadow(0 7px 7px #0009)}.note-pill span{color:#f5e2c9}
+.hero-price strong{font-size:20px}.button-primary{background:linear-gradient(115deg,#fff0c9,#d5a96c);color:#1f150c;border-color:#ffe8b2;box-shadow:0 8px 30px #0008}
+.hero-visual{min-height:460px;isolation:isolate}
+.hero-bottle,.hero-visual.webgl-on .hero-bottle{z-index:23!important;top:48%;left:50%;height:min(83%,610px);width:87%;object-fit:contain;filter:drop-shadow(0 28px 26px #000d)!important;animation:cinemaFloat 7.5s ease-in-out infinite;image-rendering:auto!important}
+@keyframes cinemaFloat{0%,100%{transform:translate(-50%,-50%) rotate(-1deg)}50%{transform:translate(-50%,calc(-50% - 10px)) rotate(1deg)}}
+.hero-bottle.changing{opacity:0!important}.hero-visual .bottle-orbit,.hero-visual .bottle-halo{display:none!important}
+.hero-visual .product-stage{opacity:.63;bottom:8%}.hero-visual.webgl-on #zarium3d{z-index:18!important;opacity:.92!important}.hero-visual.webgl-on .scent-canvas{opacity:0!important;visibility:hidden!important}
+.scene-choice{min-height:67px;background:#09080a9c;border:1px solid #f5dfbb45;border-radius:7px;backdrop-filter:blur(12px)}
+.scene-choice.active{background:linear-gradient(110deg,#c99c6244,#100b0adb);border-color:#e1b979;box-shadow:inset 0 0 0 1px #e1b97944,0 7px 20px #0006}
+.choice-image{object-fit:contain!important;filter:drop-shadow(0 5px 6px #0009)!important}
+.cinema-moods{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);z-index:29;display:flex;gap:8px;width:min(630px,47vw);height:67px}
+.cinema-moods button{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid #f5d49b55;border-radius:5px;background-image:linear-gradient(0deg,#09070bde,transparent 85%),var(--mood);background-size:cover;background-position:center;opacity:.7;transition:transform .3s,opacity .3s,border-color .3s;cursor:pointer}
+.cinema-moods button:hover{opacity:1;transform:translateY(-5px)}.cinema-moods button.active{opacity:1;border-color:#f6d39a;box-shadow:0 0 0 1px #e1b97980}
+.cinema-moods button span{position:absolute;top:7px;left:8px;font-size:8px;color:#fff6e6}
+.cinema-moods button strong{position:absolute;bottom:7px;left:6px;right:6px;font-size:7px;letter-spacing:.09em;color:#fff7eb;text-shadow:0 2px 4px #000}
+.hero-footer{bottom:18px}.hero-pagination{display:none}
+.product-media img{filter:none!important;mix-blend-mode:normal!important;opacity:1!important;image-rendering:auto!important}
+.product-card{box-shadow:0 12px 30px #2a180a10;border:1px solid #e6ded2}
+@media(max-width:1300px){.hero-layout{grid-template-columns:minmax(300px,33%) minmax(0,1fr) minmax(185px,20%)}.hero-title{font-size:clamp(72px,7.4vw,120px)}.cinema-moods{width:min(550px,45vw)}}
+@media(max-width:740px){
+ .site-header{height:70px;padding:0 18px}.hero{height:auto;min-height:970px;max-height:none}
+ .hero .hero-tint,.hero[data-theme="vanilla"] .hero-tint{background:linear-gradient(180deg,#070507ed 0%,#070507c9 25%,#07050726 45%,#07050739 74%,#070507e0 100%)!important}
+ .hero-layout{padding:88px 17px 93px;display:flex;flex-direction:column;min-height:970px}
+ .hero-content{padding:0;max-width:none;align-self:stretch}
+ .hero-kicker{margin-bottom:12px;font-size:8px}.hero-overline{font-size:13px;margin-bottom:5px}
+ .hero-title{font-size:clamp(62px,17vw,89px);line-height:.92;margin-bottom:11px}
+ .hero-description{font-size:11px;line-height:1.5;margin-bottom:12px;max-width:310px}
+ .notes-head{font-size:8px;margin-bottom:8px}.note-list{min-height:0;margin-bottom:10px;gap:6px}
+ .note-pill{width:auto;gap:4px;border:1px solid #edcfa35c;border-radius:40px;padding:3px 8px 3px 4px;background:#130b0caa}
+ .note-pill .note-icon{width:28px;height:28px;border:0;background:transparent;backdrop-filter:none}
+ .note-pill img{width:27px;height:27px}.note-pill span{font-size:9px}
+ .hero-price strong{font-size:16px}.hero-bottom{gap:10px}.button-pill{min-height:44px}
+ .hero-visual{height:440px;min-height:440px;flex:none;margin-top:0}
+ .hero-bottle,.hero-visual.webgl-on .hero-bottle{height:86%;width:94%;top:49%;filter:drop-shadow(0 20px 21px #000d)!important}
+ .hero-visual .product-stage{bottom:3%}.hero-side{align-self:stretch;max-height:80px;margin-top:-4px}
+ .scene-rail{max-height:none;gap:7px;padding:2px 0 8px}.scene-choice{min-width:138px;width:138px;min-height:72px;padding:5px 7px}
+ .choice-image{width:39px;height:54px}.choice-text strong{font-size:12px}
+ .cinema-moods{display:none}.hero-footer{bottom:16px;left:18px;right:18px}
+ .hero-pagination{display:none}.scenic-bg{background-position:55% center}
+ .product-media{height:195px}
+}
+@media(max-width:390px){.hero{min-height:930px}.hero-layout{min-height:930px;padding-top:83px}.hero-title{font-size:clamp(58px,16vw,75px)}.hero-visual{height:409px;min-height:409px}.product-media{height:174px}}
+@media(prefers-reduced-motion:reduce){.hero-bottle{animation:none!important}.cinema-moods button{transition:none!important}}
