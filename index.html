@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Italiana&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23160e11'/%3E%3Ctext x='32' y='47' fill='%23dfb97d' font-family='serif' font-size='51' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="realtime3d.css">
 </head>
 <body>
 <div id="app">
@@ -35,7 +35,7 @@
     </div>
     <div class="hero-visual" id="heroVisual" aria-label="Apresentação animada do perfume selecionado">
       <div class="behind-glow"></div><div class="product-stage"><div class="stage-reflection"></div></div>
-      <div class="scent-canvas" id="scentCanvas" aria-hidden="true"></div>
+      <div class="scent-canvas" id="scentCanvas" aria-hidden="true"></div><canvas id="zarium3d" aria-label="Cenário tridimensional animado com notas olfativas" role="img"></canvas><div class="stage3d-status" id="stage3dStatus" aria-live="polite">Preparando 3D</div>
       <div class="bottle-halo"></div>
       <div class="bottle-orbit bottle-orbit-a"></div><div class="bottle-orbit bottle-orbit-b"></div>
       <img class="hero-bottle" id="heroBottle" src="assets/products/yara-elixir.webp" alt="Perfume Yara Elixir — Lattafa" fetchpriority="high">
@@ -62,6 +62,6 @@
 <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" role="dialog" aria-modal="true" aria-hidden="true"><div class="drawer-heading"><div><small>ZARIUM PARFUM</small><h2>Sua sacola <em>especial.</em></h2></div><button type="button" class="drawer-close" id="closeCart" aria-label="Fechar sacola">×</button></div><div class="cart-lines" id="cartLines"></div><div class="cart-footer"><div class="cart-total">Subtotal <strong id="cartTotal">R$ 0,00</strong></div><p>Pedido e disponibilidade confirmados no WhatsApp.</p><button class="button-pill button-primary checkout-button" id="checkoutButton">Finalizar no WhatsApp ↗</button></div></aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="catalog.js"></script><script src="app.js"></script>
+<script src="catalog.js"></script><script src="app.js"></script><script src="stage3d.js" defer></script>
 </body>
 </html>
