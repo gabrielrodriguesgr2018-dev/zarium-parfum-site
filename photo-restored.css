@@ -1,0 +1,53 @@
+/* Zarium Parfum — recuperação das fotografias originais.
+   Mantém os produtos nítidos; o 3D não deve apagar nem mascarar as embalagens. */
+.product-image-wrap img, .product-card .product-image-wrap img {
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  mix-blend-mode:normal!important;
+  object-fit:contain;
+  image-rendering:auto;
+}
+.product-image-wrap {
+  background:radial-gradient(ellipse at 50% 50%,#ffffff 0%,#faf8f3 68%,#f2eee6 100%)!important;
+}
+.product-card .image-placeholder {display:none!important}
+.product-card:hover .product-image-wrap img {transform:scale(1.025)!important}
+.scene-choice .choice-image {
+  opacity:1!important; visibility:visible!important;
+  filter:none!important; -webkit-filter:none!important;
+  object-fit:contain; image-rendering:auto;
+  border-radius:3px;
+}
+.bottle-wrap,.hero-art.webgl-on .bottle-wrap{
+  z-index:28!important;
+  visibility:visible!important; opacity:1!important;
+  filter:none!important; pointer-events:none!important;
+}
+.bottle-image, .bottle-image.visible, .hero-art.webgl-on .bottle-image {
+  display:block!important; visibility:visible!important;
+  object-fit:contain; image-rendering:auto;
+  filter:drop-shadow(0 24px 22px #000b)!important;
+  -webkit-filter:drop-shadow(0 24px 22px #000b)!important;
+  /* Only blend outer photo edges. Do not process the bright bottle pixels. */
+  -webkit-mask-image:radial-gradient(ellipse 75% 80% at 50% 51%,#000 60%,rgba(0,0,0,.9) 74%,transparent 100%);
+  mask-image:radial-gradient(ellipse 75% 80% at 50% 51%,#000 60%,rgba(0,0,0,.9) 74%,transparent 100%);
+}
+.bottle-image.visible,.hero-art.webgl-on .bottle-image.visible{
+  opacity:1!important;
+  transform:translateY(0) scale(1)!important;
+}
+.hero-art.webgl-on #zarium3d {z-index:14!important;opacity:.60!important}
+.hero-art.webgl-on .bottle-wrap {z-index:28!important}
+.hero-art .aura {pointer-events:none}
+@media(max-width:740px){
+  .hero-art .bottle-wrap{inset:6% 13% 9%!important}
+  .bottle-image, .hero-art.webgl-on .bottle-image{filter:drop-shadow(0 14px 17px #0008)!important}
+  .hero-art.webgl-on #zarium3d{opacity:.5!important}
+  .product-card:hover .product-image-wrap img{transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-card:hover .product-image-wrap img{transform:none!important}
+}
