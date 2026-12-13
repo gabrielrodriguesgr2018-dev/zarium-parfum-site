@@ -76,7 +76,7 @@ function showScene(i,focusChoice=false){
  const wash=$('heroWash');wash.classList.remove('reenter');void wash.offsetHeight;wash.classList.add('reenter');
  const choices=[...document.querySelectorAll('[data-choice]')];
  choices.forEach((b,idx)=>{const active=idx===current;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- if(focusChoice && choices[current])choices[current].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+ if(focusChoice && choices[current]){const track=$('sceneChoices'),item=choices[current],horizontal=getComputedStyle(track).flexDirection==='row';if(horizontal)track.scrollTo({left:item.offsetLeft-track.offsetLeft-(track.clientWidth-item.clientWidth)/2,behavior:'smooth'});else track.scrollTo({top:item.offsetTop-track.offsetTop-(track.clientHeight-item.clientHeight)/2,behavior:'smooth'});}
 }
 function drawChoices(){
  $('sceneChoices').innerHTML=SCENES.map((s,i)=>{
@@ -140,6 +140,7 @@ function init(){
  $('prevScene').addEventListener('click',()=>showScene(current-1,true));
  $('nextScene').addEventListener('click',()=>showScene(current+1,true));
  $('heroExplore').addEventListener('click',()=>{$('colecao').scrollIntoView({behavior:'smooth'})});
+ $('replay3D').addEventListener('click',()=>window.dispatchEvent(new Event('zarium:replay')));
  $('sceneChoices').addEventListener('click',e=>{const btn=e.target.closest('[data-choice]');if(btn)showScene(Number(btn.dataset.choice));});
  $('filterButtons').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;visibleCount=8;drawFilters();drawCatalog();});
  $('productSearch').addEventListener('input',e=>{search=e.target.value;drawCatalog();});
